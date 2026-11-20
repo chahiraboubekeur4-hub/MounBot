@@ -1,31 +1,19 @@
 import discord
 from discord.ext import commands
-import secrets, json, os, time, requests, base64
+import secrets, json, os, time
 
 intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-# ⚠️ REMPLACE LA LIGNE CI-DESSOUS PAR TON TOKEN GITHUB (ghp_...)
-GITHUB_TOKEN = "TON_TOKEN_GITHUB_ICI"
-GITHUB_REPO = "chahiraboubekeur4-hub/MounBot"
-FILE_PATH = "keys.json"
+KEYS_FILE = "keys.json"
 
-def get_github_keys():
-    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{FILE_PATH}"
-    headers = {"Authorization": f"token {GITHUB_TOKEN}"}
-    res = requests.get(url, headers=headers)
-    if res.status_code == 200:
-        content = base64.b64decode(res.json()["content"]).decode("utf-8")
-        return json.loads(content), res.json()["sha"]
-    return {}, None
+def load_keys():
+    if not os.path.exists(KEYS_FILE): return {}
+    with open(KEYS_FILE) as f: return json.load(f)
 
-def save_github_keys(keys, sha):
-    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{FILE_PATH}"
-    headers = {"Authorization": f"token {GITHUB_TOKEN}"}
-    content = base64.b64encode(json.dumps(keys).encode("utf-8")).decode("utf-8")
-    data = {"message": "Nouvelle clé", "content": content, "sha": sha}
-    requests.put(url, headers=headers, json=data)
+def save_keys(keys):
+    with open(KEYS_FILE, "w") as f: json.dump(keys, f)
 
 @bot.event
 async def on_ready():
@@ -33,9 +21,8 @@ async def on_ready():
 
 @bot.command()
 async def key(ctx):
-    keys, sha = get_github_keys()
+    keys = load_keys()
     uid = str(ctx.author.id)
-    
     for k, d in keys.items():
         if d["user"] == uid and d["valid"]:
             try:
@@ -45,13 +32,9 @@ async def key(ctx):
             except:
                 await ctx.send("❌ Active tes DMs !")
                 return
-
     new_key = secrets.token_hex(8).upper()
     keys[new_key] = {"user": uid, "valid": True, "created_at": time.time()}
-    
-    if sha:
-        save_github_keys(keys, sha)
-    
+    save_keys(keys)
     try:
         await ctx.author.send(f"🔑 Ta clé Moun Hub :\n`{new_key}`")
         await ctx.send("✅ Clé envoyée en DM.")
