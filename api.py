@@ -14,18 +14,12 @@ def verify():
     key = data.get("key", "").strip().upper()
     keys = load_keys()
     
-    # Si la clé n'est pas dans le fichier
-    if key not in keys:
-        return jsonify({"valid": False, "reason": "Cette clé n'existe pas sur le serveur (Redis/Railway a redémarré ?)"}), 401
+    if key not in keys or not keys[key]["valid"]:
+        return jsonify({"valid": False, "reason": "Clé invalide"}), 401
         
-    # Si la clé est désactivée
-    if not keys[key]["valid"]:
-        return jsonify({"valid": False, "reason": "Cette clé a été désactivée."}), 401
-        
-    # Vérification des 24 heures
     created_at = keys[key].get("created_at", 0)
     if time.time() - created_at > 86400:
-        return jsonify({"valid": False, "reason": "Clé expirée (plus de 24h). Retape !key sur Discord."}), 403
+        return jsonify({"valid": False, "reason": "Clé expirée (24h)"}), 403
         
     return jsonify({"valid": True})
 
