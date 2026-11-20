@@ -4,7 +4,7 @@ import secrets, json, os, time
 
 intents = discord.Intents.default()
 intents.message_content = True
-bot = commands.Bot(command_prefix="!", intents=intents)
+bot = commands.Bot(command_prefix="?", intents=intents)
 
 KEYS_FILE = "keys.json"
 
