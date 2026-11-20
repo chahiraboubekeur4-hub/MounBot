@@ -42,4 +42,4 @@ async def key(ctx):
         await ctx.send("❌ Active tes DMs !")
 
 TOKEN = os.environ.get("DISCORD_TOKEN")
-bot.run(TOKEN)p
+bot.run(TOKEN)
