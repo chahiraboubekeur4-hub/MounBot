@@ -43,3 +43,10 @@ async def key(ctx):
 
 TOKEN = os.environ.get("DISCORD_TOKEN")
 bot.run(TOKEN)
+        await ctx.author.send(f"🔑 Ta clé Moun Hub :\n`{new_key}`")
+        await ctx.send("✅ Clé envoyée en DM.")
+    except:
+        await ctx.send("❌ Active tes DMs !")
+
+TOKEN = os.environ.get("DISCORD_TOKEN")
+bot.run(TOKEN)
