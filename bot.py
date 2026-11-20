@@ -1,6 +1,6 @@
 import discord
 from discord.ext import commands
-import secrets, json, os
+import secrets, json, os, time
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -25,6 +25,7 @@ async def key(ctx):
     uid = str(ctx.author.id)
     for k, d in keys.items():
         if d["user"] == uid and d["valid"]:
+            # Optionnel : on peut vérifier ici si la clé a expiré et en régénérer une
             try:
                 await ctx.author.send(f"🔑 Ta clé Moun Hub :\n`{k}`\n\nNe la partage pas !")
                 await ctx.send("✅ Clé envoyée en DM.")
@@ -32,8 +33,10 @@ async def key(ctx):
             except:
                 await ctx.send("❌ Active tes DMs !")
                 return
+                
+    # Génération d'une nouvelle clé avec l'heure de création
     new_key = secrets.token_hex(8).upper()
-    keys[new_key] = {"user": uid, "valid": True}
+    keys[new_key] = {"user": uid, "valid": True, "created_at": time.time()}
     save_keys(keys)
     try:
         await ctx.author.send(f"🔑 Ta clé Moun Hub :\n`{new_key}`")
