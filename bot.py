@@ -29,26 +29,6 @@ async def key(ctx):
     for k, d in keys.items():
         if d["user"] == uid and d["valid"]:
             try:
-                await ctx.author.send(f"🔑 Ta clé Moun Hub :\n`{k}`\n\nNe la partage pas !")
-                await ctx.send("✅ Clé envoyée en DM.")
-                return
-            except: pass
-    new_key = secrets.token_hex(8).upper()
-    keys[new_key] = {"user": uid, "valid": True, "created_at": time.time()}
-    save_keys(keys)
-    try:
-        await ctx.author.send(f"🔑 Ta clé Moun Hub :\n`{new_key}`")
-        await ctx.send("✅ Clé envoyée en DM.")
-    except:
-        await ctx.send("❌ Active tes DMs !")
-
-# --- PARTIE API (SITE WEB) ---
-app = Flask(__name__)
-@app.route("/verify", methods=["POST"])
-def verify():
-    data = request.json or {}
-    key = data.get("key", "").strip().upper()
-    keys = load_keys()
     if key not in keys or not keys[key].get("valid"): return jsonify({"valid": False}), 401
     if time.time() - keys[key].get("created_at", 0) > 86400: return jsonify({"valid": False, "reason": "Expiré"}), 403
     return jsonify({"valid": True})
